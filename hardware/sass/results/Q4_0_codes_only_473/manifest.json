@@ -1,0 +1,32 @@
+{
+ "mode": "Q4_0_codes_only",
+ "seed": 473,
+ "directed": null,
+ "blocks": 16,
+ "outputs": 128,
+ "cycles": 6656,
+ "clock_period_ps": 5000,
+ "begin_ps": 20000,
+ "end_ps": 33300000,
+ "predicated_off": 0,
+ "opcodes": {
+  "IMAD": 128,
+  "LD": 2304,
+  "PRMT": 512,
+  "LOP3": 1024,
+  "SHF": 512,
+  "IDP4A": 1024,
+  "H2F": 256,
+  "I2FP": 256,
+  "FMUL": 256,
+  "FADD": 256,
+  "ST": 128
+ },
+ "roles": {
+  "thread": 256,
+  "load": 2304,
+  "weight_unpack": 2048,
+  "dot": 1024,
+  "fp_epilogue": 1024
+ }
+}

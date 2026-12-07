@@ -1,0 +1,37 @@
+{
+ "mode": "Q4_K_full",
+ "seed": 471,
+ "directed": null,
+ "blocks": 16,
+ "outputs": 128,
+ "cycles": 16896,
+ "clock_period_ps": 5000,
+ "begin_ps": 20000,
+ "end_ps": 84500000,
+ "predicated_off": 448,
+ "opcodes": {
+  "LD": 3200,
+  "IMAD": 1408,
+  "ISETP": 128,
+  "NOP": 128,
+  "LOP3": 4096,
+  "IDP4A": 2048,
+  "MOV": 128,
+  "SHF": 1280,
+  "IMADHI": 512,
+  "I2FP": 1024,
+  "H2F": 1024,
+  "FFMA": 1280,
+  "FMUL": 256,
+  "FADD": 256,
+  "ST": 128
+ },
+ "roles": {
+  "thread": 384,
+  "load": 2048,
+  "metadata": 10112,
+  "weight_unpack": 1536,
+  "dot": 1024,
+  "fp_epilogue": 1792
+ }
+}

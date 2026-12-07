@@ -50,7 +50,7 @@ def merge_libraries(build=BUILD):
 
 
 def synthesize(sources=None, top="q4k_baseline", build=BUILD, *,
-               include_dirs=(), parameters=None, output_top=None):
+               include_dirs=(), parameters=None, output_top=None, delay=1000):
     liberty, libs = merge_libraries(build)
     sources = sources or [HERE / "rtl/q4k_baseline.sv"]
     constraint = build / "abc.constr"
@@ -69,7 +69,7 @@ read_liberty -lib {liberty}
 synth -top {top} -flatten
 rename -top {output_top or top}
 dfflibmap -liberty {liberty}
-abc -liberty {liberty} -constr {constraint} -D 1000
+abc -liberty {liberty} -constr {constraint} -D {delay}
 clean
 hilomap -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L
 check -assert

@@ -16,7 +16,7 @@ def read_run(directory):
     powers = json.loads((directory / "power.json").read_text())["Total"]
     log = (directory / "openroad.log").read_text()
     simulation = (directory / "gate_simulation.log").read_text()
-    expected_pass = f"PASS outputs={manifest.get('outputs', manifest['subblocks'])} cycles={manifest['cycles']}"
+    expected_pass = f"PASS outputs={manifest['outputs'] if 'outputs' in manifest else manifest['subblocks']} cycles={manifest['cycles']}"
     if expected_pass not in simulation:
         raise RuntimeError(f"No matching successful gate simulation: {directory}")
     window = re.search(r"begin_ps=(\d+) end_ps=(\d+)", simulation)

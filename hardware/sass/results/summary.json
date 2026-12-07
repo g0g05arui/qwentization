@@ -1,0 +1,165 @@
+{
+ "q4k_over_q4_0": {
+  "asap7_energy": 2.1903855273281594,
+  "asap7_cycles": 2.2,
+  "h100_board_energy": 1.215967179755401,
+  "h100_time": 1.1623079598627089,
+  "h100_instructions": 1.4843775295450865
+ },
+ "ablation_savings": {
+  "Q4_K_no_metadata": {
+   "asap7_energy": 0.6032505286611207,
+   "asap7_cycles": 0.6060606060606061,
+   "h100_time": 0.31011104434684855
+  },
+  "Q4_0_no_mapping": {
+   "asap7_energy": 0.0813801691847984,
+   "asap7_cycles": 0.06666666666666665,
+   "h100_time": 0.009314326518472194
+  },
+  "Q4_0_no_metadata": {
+   "asap7_energy": 0.06874703965978857,
+   "asap7_cycles": 0.06666666666666665,
+   "h100_time": 0.029096289454430324
+  },
+  "Q4_0_codes_only": {
+   "asap7_energy": 0.15184779146670546,
+   "asap7_cycles": 0.1333333333333333,
+   "h100_time": 0.03558130458299502
+  }
+ },
+ "cases": {
+  "Q4_K_full": {
+   "dynamic_pj_per_256w": 3867.911943632,
+   "stdev_pj": 8.720614193026,
+   "leakage_pj_per_256w": 13.7592643672,
+   "pj_per_instruction": 3.662795401166667,
+   "cycles_per_256w": 1056.0,
+   "weights_per_ns": 0.048484848484848485,
+   "dynamic_mw": 0.7325590802333334,
+   "instructions_per_256w": {
+    "thread": 24.0,
+    "load": 128.0,
+    "metadata": 632.0,
+    "weight_unpack": 96.0,
+    "dot": 64.0,
+    "fp_epilogue": 112.0
+   },
+   "predicated_off_per_256w": 28.0
+  },
+  "Q4_K_no_metadata": {
+   "dynamic_pj_per_256w": 1534.5920188213333,
+   "stdev_pj": 1.3580022198141235,
+   "leakage_pj_per_256w": 5.4205692867733335,
+   "pj_per_instruction": 3.6889231221666665,
+   "cycles_per_256w": 416.0,
+   "weights_per_ns": 0.12307692307692308,
+   "dynamic_mw": 0.7377846244333333,
+   "instructions_per_256w": {
+    "thread": 16.0,
+    "load": 128.0,
+    "weight_unpack": 96.0,
+    "dot": 64.0,
+    "fp_epilogue": 112.0
+   },
+   "predicated_off_per_256w": 0.0
+  },
+  "Q4_0_full": {
+   "dynamic_pj_per_256w": 1765.85897568,
+   "stdev_pj": 1.0166807000520888,
+   "leakage_pj_per_256w": 6.2530356448,
+   "pj_per_instruction": 3.678872866,
+   "cycles_per_256w": 480.0,
+   "weights_per_ns": 0.10666666666666667,
+   "dynamic_mw": 0.7357745732,
+   "instructions_per_256w": {
+    "thread": 16.0,
+    "load": 144.0,
+    "metadata": 32.0,
+    "weight_unpack": 128.0,
+    "dot": 64.0,
+    "mapping": 32.0,
+    "fp_epilogue": 64.0
+   },
+   "predicated_off_per_256w": 0.0
+  },
+  "Q4_0_no_mapping": {
+   "dynamic_pj_per_256w": 1622.1530734826667,
+   "stdev_pj": 0.6520041123608157,
+   "leakage_pj_per_256w": 5.837282345066667,
+   "pj_per_instruction": 3.6208773961666667,
+   "cycles_per_256w": 448.0,
+   "weights_per_ns": 0.11428571428571428,
+   "dynamic_mw": 0.7241754792333334,
+   "instructions_per_256w": {
+    "thread": 16.0,
+    "load": 144.0,
+    "metadata": 32.0,
+    "weight_unpack": 128.0,
+    "dot": 64.0,
+    "fp_epilogue": 64.0
+   },
+   "predicated_off_per_256w": 0.0
+  },
+  "Q4_0_no_metadata": {
+   "dynamic_pj_per_256w": 1644.4613986453335,
+   "stdev_pj": 0.8531382447723836,
+   "leakage_pj_per_256w": 5.834722688106668,
+   "pj_per_instruction": 3.6706727648333337,
+   "cycles_per_256w": 448.0,
+   "weights_per_ns": 0.11428571428571428,
+   "dynamic_mw": 0.7341345529666667,
+   "instructions_per_256w": {
+    "thread": 16.0,
+    "load": 144.0,
+    "weight_unpack": 128.0,
+    "dot": 64.0,
+    "mapping": 32.0,
+    "fp_epilogue": 64.0
+   },
+   "predicated_off_per_256w": 0.0
+  },
+  "Q4_0_codes_only": {
+   "dynamic_pj_per_256w": 1497.7171901813333,
+   "stdev_pj": 0.6170925029465862,
+   "leakage_pj_per_256w": 5.418905651466666,
+   "pj_per_instruction": 3.6002817071666664,
+   "cycles_per_256w": 416.0,
+   "weights_per_ns": 0.12307692307692308,
+   "dynamic_mw": 0.7200563414333333,
+   "instructions_per_256w": {
+    "thread": 16.0,
+    "load": 144.0,
+    "weight_unpack": 128.0,
+    "dot": 64.0,
+    "fp_epilogue": 64.0
+   },
+   "predicated_off_per_256w": 0.0
+  }
+ },
+ "h100": {
+  "Q4_K": {
+   "board_pj_per_weight": 178.548,
+   "gb_per_s": 1523.77,
+   "kernel_instructions_per_256_weights": 1833.8,
+   "ablation_time_saving": {
+    "codes_only": 0.3101106223817063,
+    "no_metadata": 0.31011104434684855
+   }
+  },
+  "Q4_0": {
+   "board_pj_per_weight": 146.8362,
+   "gb_per_s": 1771.09,
+   "kernel_instructions_per_256_weights": 1235.4,
+   "ablation_time_saving": {
+    "codes_only": 0.03558130458299502,
+    "no_mapping": 0.009314326518472194,
+    "no_metadata": 0.029096289454430324
+   }
+  }
+ },
+ "clock_period_ps": 5000,
+ "worst_slack_ps": 186.77771,
+ "registers": 56,
+ "cell_area_um2": 2931.22152
+}

@@ -1,0 +1,33 @@
+{
+ "mode": "Q4_0_no_mapping",
+ "seed": 471,
+ "directed": null,
+ "blocks": 16,
+ "outputs": 128,
+ "cycles": 7168,
+ "clock_period_ps": 5000,
+ "begin_ps": 20000,
+ "end_ps": 35860000,
+ "predicated_off": 0,
+ "opcodes": {
+  "IMAD": 128,
+  "LD": 2560,
+  "PRMT": 512,
+  "LOP3": 1024,
+  "SHF": 512,
+  "IDP4A": 1024,
+  "H2F": 512,
+  "I2FP": 256,
+  "FMUL": 256,
+  "FFMA": 256,
+  "ST": 128
+ },
+ "roles": {
+  "thread": 256,
+  "load": 2304,
+  "metadata": 512,
+  "weight_unpack": 2048,
+  "dot": 1024,
+  "fp_epilogue": 1024
+ }
+}

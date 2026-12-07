@@ -1,0 +1,38 @@
+{
+  "Sequential": {
+    "internal": 4.389143432e-04,
+    "switching": 8.229022797e-07,
+    "leakage": 8.676794323e-07,
+    "total": 4.406049266e-04
+  },
+  "Combinational": {
+    "internal": 9.438587585e-05,
+    "switching": 2.044093417e-04,
+    "leakage": 1.738639298e-06,
+    "total": 3.005338658e-04
+  },
+  "Clock": {
+    "internal": 0.000000000e+00,
+    "switching": 0.000000000e+00,
+    "leakage": 0.000000000e+00,
+    "total": 0.000000000e+00
+  },
+  "Macro": {
+    "internal": 0.000000000e+00,
+    "switching": 0.000000000e+00,
+    "leakage": 0.000000000e+00,
+    "total": 0.000000000e+00
+  },
+  "Pad": {
+    "internal": 0.000000000e+00,
+    "switching": 0.000000000e+00,
+    "leakage": 0.000000000e+00,
+    "total": 0.000000000e+00
+  },
+  "Total": {
+    "internal": 5.333031295e-04,
+    "switching": 2.052321652e-04,
+    "leakage": 2.606120233e-06,
+    "total": 7.411414408e-04
+  }
+}
