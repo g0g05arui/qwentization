@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" role="img">
+<title>Energy with dedicated Q4_K unpacking</title><desc>Dynamic energy per 256 weights · paired packed inputs · both circuits compute the same integer results</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#64748b"/></marker></defs>
+<style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}</style>
+<rect width="1120" height="640" fill="#f7f9fc"/>
+<text x="40" y="52" font-size="30" fill="#172b4d" text-anchor="start" font-weight="600">Energy with dedicated Q4_K unpacking</text>
+<text x="40" y="84" font-size="16" fill="#64748b" text-anchor="start" font-weight="400">Dynamic energy per 256 weights · paired packed inputs · both circuits compute the same integer results</text>
+<polyline points="90,470.0 1050,470.0" fill="none" stroke="#dbe3ee" stroke-width="1.7"/>
+<text x="75" y="475.0" font-size="15" fill="#64748b" text-anchor="end" font-weight="400">0</text>
+<polyline points="90,414.0 1050,414.0" fill="none" stroke="#dbe3ee" stroke-width="1.7"/>
+<text x="75" y="419.0" font-size="15" fill="#64748b" text-anchor="end" font-weight="400">100</text>
+<polyline points="90,358.0 1050,358.0" fill="none" stroke="#dbe3ee" stroke-width="1.7"/>
+<text x="75" y="363.0" font-size="15" fill="#64748b" text-anchor="end" font-weight="400">200</text>
+<polyline points="90,302.0 1050,302.0" fill="none" stroke="#dbe3ee" stroke-width="1.7"/>
+<text x="75" y="307.0" font-size="15" fill="#64748b" text-anchor="end" font-weight="400">300</text>
+<polyline points="90,245.99999999999997 1050,245.99999999999997" fill="none" stroke="#dbe3ee" stroke-width="1.7"/>
+<text x="75" y="250.99999999999997" font-size="15" fill="#64748b" text-anchor="end" font-weight="400">400</text>
+<polyline points="90,190.0 1050,190.0" fill="none" stroke="#dbe3ee" stroke-width="1.7"/>
+<text x="75" y="195.0" font-size="15" fill="#64748b" text-anchor="end" font-weight="400">500</text>
+<text x="90" y="126" font-size="16" fill="#172b4d" text-anchor="start" font-weight="400">pJ / block</text>
+<rect x="170" y="194.70640306304" width="170" height="275.29359693696" rx="12" fill="#2563eb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="255" y="178.70640306304" font-size="23" fill="#172b4d" text-anchor="middle" font-weight="600">491.6 pJ</text>
+<circle cx="248" cy="193.61029991974397" r="3" fill="white" stroke="#172b4d"/>
+<circle cx="255" cy="195.03883601804796" r="3" fill="white" stroke="#172b4d"/>
+<circle cx="262" cy="195.47007325132802" r="3" fill="white" stroke="#172b4d"/>
+<text x="255" y="505" font-size="20" fill="#172b4d" text-anchor="middle" font-weight="600">Programmable</text>
+<text x="255" y="531" font-size="14" fill="#64748b" text-anchor="middle" font-weight="400">Unpack with instructions</text>
+<rect x="480" y="243.00965090713598" width="170" height="226.99034909286402" rx="12" fill="#94a3b8" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="565" y="227.00965090713598" font-size="23" fill="#172b4d" text-anchor="middle" font-weight="600">405.3 pJ</text>
+<circle cx="558" cy="242.01431315763202" r="3" fill="white" stroke="#172b4d"/>
+<circle cx="565" cy="243.42512966246397" r="3" fill="white" stroke="#172b4d"/>
+<circle cx="572" cy="243.58950990131197" r="3" fill="white" stroke="#172b4d"/>
+<text x="565" y="505" font-size="20" fill="#172b4d" text-anchor="middle" font-weight="600">Transformer-assisted</text>
+<text x="565" y="531" font-size="14" fill="#64748b" text-anchor="middle" font-weight="400">Includes hardware and operand selection</text>
+<rect x="790" y="421.69675215590405" width="170" height="48.30324784409598" rx="12" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="875" y="405.69675215590405" font-size="23" fill="#172b4d" text-anchor="middle" font-weight="600">86.3 pJ</text>
+<circle cx="868" cy="421.595986762112" r="3" fill="white" stroke="#172b4d"/>
+<circle cx="875" cy="421.613706355584" r="3" fill="white" stroke="#172b4d"/>
+<circle cx="882" cy="421.8805633500161" r="3" fill="white" stroke="#172b4d"/>
+<text x="875" y="505" font-size="20" fill="#172b4d" text-anchor="middle" font-weight="600">Energy saved</text>
+<text x="875" y="531" font-size="14" fill="#64748b" text-anchor="middle" font-weight="400">Paired difference</text>
+<text x="90" y="579" font-size="18" fill="#172b4d" text-anchor="start" font-weight="400">86.3 pJ saved per block = 17.5% of programmable dynamic energy.</text>
+<text x="90" y="612" font-size="15" fill="#64748b" text-anchor="start" font-weight="400">ASAP7 RVT · 0.7 V · 25 °C · 500 MHz · pre-layout estimates; not GPU energy. Dots: individual input sets.</text>
+</svg>

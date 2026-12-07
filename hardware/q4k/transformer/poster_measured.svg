@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="515" viewBox="0 0 1200 515" role="img">
+<title>Dedicated unpacking saves energy by finishing sooner</title><desc>Same integer result per 256 weights · ASAP7 RVT typical, 0.7 V, 500 MHz</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#64748b"/></marker></defs>
+<style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}</style>
+<rect width="1200" height="515" fill="#f7f9fc"/>
+<text x="40" y="52" font-size="30" fill="#172b4d" text-anchor="start" font-weight="600">Dedicated unpacking saves energy by finishing sooner</text>
+<text x="40" y="84" font-size="16" fill="#64748b" text-anchor="start" font-weight="400">Same integer result per 256 weights · ASAP7 RVT typical, 0.7 V, 500 MHz</text>
+<rect x="40" y="114" width="18" height="18" rx="12" fill="#8795a9" stroke="#8795a9" stroke-width="1.5"/>
+<text x="69" y="130" font-size="19" fill="#172b4d" text-anchor="start" font-weight="400">Programmable</text>
+<rect x="250" y="114" width="18" height="18" rx="12" fill="#2563eb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="279" y="130" font-size="19" fill="#172b4d" text-anchor="start" font-weight="400">Transformer-assisted</text>
+<rect x="40" y="155" width="360" height="266" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5"/>
+<text x="64" y="192" font-size="24" fill="#172b4d" text-anchor="start" font-weight="600">Dynamic energy</text>
+<text x="64" y="219" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">pJ / block</text>
+<rect x="64" y="242" width="215.0" height="35" rx="12" fill="#8795a9" stroke="#8795a9" stroke-width="1.5"/>
+<text x="292" y="268" font-size="24" fill="#172b4d" text-anchor="start" font-weight="600">491.6</text>
+<rect x="64" y="300" width="177.27591777639944" height="35" rx="12" fill="#2563eb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="292" y="326" font-size="24" fill="#172b4d" text-anchor="start" font-weight="600">405.3</text>
+<text x="64" y="388" font-size="32" fill="#2563eb" text-anchor="start" font-weight="600">-17.5%</text>
+<rect x="420" y="155" width="360" height="266" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5"/>
+<text x="444" y="192" font-size="24" fill="#172b4d" text-anchor="start" font-weight="600">Execution time</text>
+<text x="444" y="219" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">cycles / block</text>
+<rect x="444" y="242" width="215.0" height="35" rx="12" fill="#8795a9" stroke="#8795a9" stroke-width="1.5"/>
+<text x="672" y="268" font-size="24" fill="#172b4d" text-anchor="start" font-weight="600">584</text>
+<rect x="444" y="300" width="164.93150684931507" height="35" rx="12" fill="#2563eb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="672" y="326" font-size="24" fill="#172b4d" text-anchor="start" font-weight="600">448</text>
+<text x="444" y="388" font-size="32" fill="#2563eb" text-anchor="start" font-weight="600">-23.3%</text>
+<rect x="800" y="155" width="360" height="266" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5"/>
+<text x="824" y="192" font-size="24" fill="#172b4d" text-anchor="start" font-weight="600">Cell area</text>
+<text x="824" y="219" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">µm²</text>
+<rect x="824" y="242" width="206.60244360902254" height="35" rx="12" fill="#8795a9" stroke="#8795a9" stroke-width="1.5"/>
+<text x="1052" y="268" font-size="24" fill="#172b4d" text-anchor="start" font-weight="600">641.0</text>
+<rect x="824" y="300" width="215.00000000000003" height="35" rx="12" fill="#2563eb" stroke="#2563eb" stroke-width="1.5"/>
+<text x="1052" y="326" font-size="24" fill="#172b4d" text-anchor="start" font-weight="600">667.1</text>
+<text x="824" y="388" font-size="32" fill="#2563eb" text-anchor="start" font-weight="600">+4.1%</text>
+<text x="40" y="464" font-size="19" fill="#172b4d" text-anchor="start" font-weight="400">Pre-layout results · 48 paired synthetic blocks per design · all bars start at zero.</text>
+<text x="40" y="490" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">Scope: integer core + unpacking. Floating point, memory and instruction sequencing are excluded.</text>
+</svg>

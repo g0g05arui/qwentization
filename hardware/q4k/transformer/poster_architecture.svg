@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="805" viewBox="0 0 1280 805" role="img">
+<title>Q4_K transformer-assisted datapath</title><desc>The dedicated front end unpacks operands; the existing integer core still computes the dot products.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#64748b"/></marker></defs>
+<style>text{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}</style>
+<rect width="1280" height="805" fill="#f7f9fc"/>
+<text x="40" y="52" font-size="30" fill="#172b4d" text-anchor="start" font-weight="600">Q4_K transformer-assisted datapath</text>
+<text x="40" y="84" font-size="16" fill="#64748b" text-anchor="start" font-weight="400">The dedicated front end unpacks operands; the existing integer core still computes the dot products.</text>
+<rect x="40" y="110" width="550" height="112" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5"/>
+<text x="60" y="144" font-size="21" fill="#172b4d" text-anchor="start" font-weight="600">Packed Q4_K weights</text>
+<text x="60" y="173" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">Four packed bytes + 12 B metadata + sub-block index</text>
+<text x="60" y="198" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">Two global FP16 scales bypass the unpacker.</text>
+<rect x="620" y="110" width="620" height="112" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5"/>
+<text x="640" y="144" font-size="21" fill="#172b4d" text-anchor="start" font-weight="600">Quantized activations</text>
+<text x="640" y="173" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">Four signed INT8 values on the shared 32-bit input bus</text>
+<text x="640" y="198" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">One FP16 activation scale per 32 values bypasses the INT8 path.</text>
+<rect x="40" y="276" width="1200" height="272" rx="12" fill="#edf4ff" stroke="#90b5f4" stroke-width="1.5"/>
+<text x="1216" y="312" font-size="18" fill="#2563eb" text-anchor="end" font-weight="600">MEASURED · ASAP7 INTEGER DATAPATH</text>
+<polyline points="225,222 225,334" fill="none" stroke="#64748b" stroke-width="1.7" marker-end="url(#arrow)"/>
+<polyline points="1030,222 1030,248 614,248 614,334" fill="none" stroke="#64748b" stroke-width="1.7" marker-end="url(#arrow)"/>
+<rect x="64" y="342" width="328" height="140" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5"/>
+<text x="84" y="376" font-size="21" fill="#172b4d" text-anchor="start" font-weight="600">Q4_K transformer</text>
+<text x="84" y="405" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">Select four nibbles; unpack</text>
+<text x="84" y="430" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">6-bit scale and minimum;</text>
+<text x="84" y="455" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">register the decoded word.</text>
+<rect x="458" y="342" width="312" height="140" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5"/>
+<text x="478" y="376" font-size="21" fill="#172b4d" text-anchor="start" font-weight="600">Operand multiplexer</text>
+<text x="478" y="405" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">Choose decoded data or</text>
+<text x="478" y="430" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">the original immediate</text>
+<text x="478" y="455" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">on the input bus.</text>
+<rect x="836" y="342" width="380" height="140" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5"/>
+<text x="856" y="376" font-size="21" fill="#172b4d" text-anchor="start" font-weight="600">Shared integer core</text>
+<text x="856" y="405" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">4-lane dot product + register file</text>
+<text x="856" y="430" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">Aⱼ = sⱼ · Σ(qᵢ xᵢ)</text>
+<text x="856" y="455" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">Bⱼ = mⱼ · Σxᵢ</text>
+<polyline points="392,412 449,412" fill="none" stroke="#64748b" stroke-width="1.7" marker-end="url(#arrow)"/>
+<polyline points="770,412 827,412" fill="none" stroke="#64748b" stroke-width="1.7" marker-end="url(#arrow)"/>
+<text x="64" y="521" font-size="20" fill="#172b4d" text-anchor="start" font-weight="600">448 cycles per 256 weights · emits one (Aⱼ, Bⱼ) pair per 32-weight sub-block</text>
+<rect x="40" y="608" width="1200" height="155" rx="12" fill="#f5f0ff" stroke="#af94da" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="64" y="642" font-size="18" fill="#6941b0" text-anchor="start" font-weight="600">PROPOSED · SHARED FLOATING-POINT EPILOGUE</text>
+<polyline points="1030,548 1030,575 714,575 714,648" fill="none" stroke="#64748b" stroke-width="1.7" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="780" y="567" font-size="17" fill="#172b4d" text-anchor="start" font-weight="400">Aⱼ, Bⱼ</text>
+<rect x="64" y="656" width="318" height="90" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5"/>
+<text x="84" y="690" font-size="21" fill="#172b4d" text-anchor="start" font-weight="600">Widen FP16 scales</text>
+<text x="84" y="719" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">d, dₘᵢₙ per block; dₓ,ⱼ per sub-block</text>
+<rect x="414" y="656" width="390" height="90" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5"/>
+<text x="434" y="690" font-size="21" fill="#172b4d" text-anchor="start" font-weight="600">Convert INT32 and accumulate</text>
+<text x="434" y="719" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">Sₐ = Σ dₓ,ⱼ Aⱼ ;  Sᵦ = Σ dₓ,ⱼ Bⱼ</text>
+<rect x="836" y="656" width="380" height="90" rx="12" fill="#ffffff" stroke="#dbe3ee" stroke-width="1.5"/>
+<text x="856" y="690" font-size="21" fill="#172b4d" text-anchor="start" font-weight="600">Emit FP32 block result</text>
+<text x="856" y="719" font-size="17" fill="#64748b" text-anchor="start" font-weight="400">y = d · Sₐ − dₘᵢₙ · Sᵦ</text>
+<polyline points="382,702 406,702" fill="none" stroke="#64748b" stroke-width="1.7" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<polyline points="804,702 828,702" fill="none" stroke="#64748b" stroke-width="1.7" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<text x="40" y="788" font-size="17" fill="#172b4d" text-anchor="start" font-weight="400">The FP stage is a proposal. Its power, area and timing are not included in the results.</text>
+</svg>

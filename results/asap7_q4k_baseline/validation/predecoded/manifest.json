@@ -1,0 +1,25 @@
+{
+  "seed": 471,
+  "blocks": 256,
+  "mode": "predecoded",
+  "directed": true,
+  "subblocks": 2048,
+  "cycles": 112640,
+  "instructions": {
+    "mov": 43008,
+    "dp4a": 32768,
+    "add": 32768,
+    "mul": 4096
+  },
+  "phases": {
+    "metadata": 4096,
+    "accumulator_setup": 6144,
+    "codes": 16384,
+    "dot_products": 81920,
+    "scale_correction": 4096
+  },
+  "clock_period_ps": 2000,
+  "begin_ps": 8000,
+  "end_ps": 225288000,
+  "workload": "synthetic uniformly sampled codes, metadata, and signed INT8 activations"
+}

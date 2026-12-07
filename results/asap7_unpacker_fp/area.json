@@ -1,0 +1,14 @@
+{
+  "clock_period_ps": 2000,
+  "validation_blocks": 64,
+  "baseline": {
+    "cell_area_um2": 1486.2123,
+    "worst_slack_ps": 608.185059
+  },
+  "specialized": {
+    "cell_area_um2": 1461.4992,
+    "worst_slack_ps": 308.084656
+  },
+  "area_delta_um2": -24.71309999999994,
+  "area_delta_percent": -1.6628243488497563
+}

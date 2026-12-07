@@ -1,0 +1,38 @@
+{
+  "packed": {
+    "cycles_per_block": 585.5625,
+    "dynamic_pj_per_block": 1001.307274586775,
+    "leakage_pj_per_block": 1.590438966028875,
+    "dynamic_power_w": 0.0008549960718,
+    "steady_cycles_per_block": 584.0,
+    "first_result_cycle": 609,
+    "worst_slack_ps": 683.650574,
+    "vcd_annotated_pins": 49286,
+    "sequential_dynamic_pj_per_block": 683.0235044517925,
+    "cell_area_um2": 1453.9176
+  },
+  "assisted": {
+    "cycles_per_block": 449.5625,
+    "dynamic_pj_per_block": 806.1743223983083,
+    "leakage_pj_per_block": 1.2445950989310415,
+    "dynamic_power_w": 0.0008966209619333333,
+    "steady_cycles_per_block": 448.0,
+    "first_result_cycle": 473,
+    "worst_slack_ps": 556.886536,
+    "vcd_annotated_pins": 50110,
+    "sequential_dynamic_pj_per_block": 542.9299423234517,
+    "cell_area_um2": 1489.88646
+  },
+  "savings": {
+    "dynamic_pj_per_block": 195.1329521884667,
+    "dynamic_percent": 19.48781928793988,
+    "paired_stdev_pj_per_block": 0.2974030644960037,
+    "first_block_speedup": 1.2875264270613107,
+    "stream_speedup": 1.3035714285714286
+  },
+  "clock_period_ps": 2000,
+  "blocks_per_mode": 48,
+  "hardfloat_sha256": "6b3757c9fbfa2230c6a2b84605e39372cb589dd7500e979c4f0b8ecc8a03b14b",
+  "openroad": "a0d736b",
+  "asap7_revision": "5d5989f675a395269150ddaa589afc99b3d52696"
+}

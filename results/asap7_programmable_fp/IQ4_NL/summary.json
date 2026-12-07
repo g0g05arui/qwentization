@@ -1,0 +1,46 @@
+{
+  "packed": {
+    "cycles_per_block": 61.8125,
+    "dynamic_pj_per_block": 132.75196203873332,
+    "leakage_pj_per_block": 0.20122438043991667,
+    "dynamic_power_w": 0.0010738278021333334,
+    "steady_cycles_per_block": 61.0,
+    "first_result_cycle": 74,
+    "worst_slack_ps": 623.531677,
+    "vcd_annotated_pins": 56736,
+    "sequential_dynamic_pj_per_block": 106.86196682630411,
+    "cell_area_um2": 1737.84852
+  },
+  "assisted": {
+    "cycles_per_block": 13.8125,
+    "dynamic_pj_per_block": 29.8514103577625,
+    "leakage_pj_per_block": 0.03764004526858333,
+    "dynamic_power_w": 0.0010805940401,
+    "steady_cycles_per_block": 13.0,
+    "first_result_cycle": 26,
+    "worst_slack_ps": 347.748047,
+    "vcd_annotated_pins": 47943,
+    "sequential_dynamic_pj_per_block": 20.293452563778335,
+    "cell_area_um2": 1463.11758
+  },
+  "savings": {
+    "dynamic_pj_per_block": 102.90055168097084,
+    "dynamic_percent": 77.51339422836351,
+    "paired_stdev_pj_per_block": 0.20636859040192296,
+    "first_block_speedup": 2.8461538461538463,
+    "stream_speedup": 4.6923076923076925
+  },
+  "clock_period_ps": 2000,
+  "blocks_per_mode": 48,
+  "hardfloat_sha256": "6b3757c9fbfa2230c6a2b84605e39372cb589dd7500e979c4f0b8ecc8a03b14b",
+  "openroad": "a0d736b",
+  "asap7_revision": "5d5989f675a395269150ddaa589afc99b3d52696",
+  "format": "IQ4_NL",
+  "bytes_per_block": 18,
+  "weights_per_block": 32,
+  "weights_per_integer_group": 32,
+  "shared_netlist": false,
+  "baseline_unpack_uops_per_block": 52,
+  "validation_blocks_per_mode": 64,
+  "llama_cpp_revision": "a4d4f2fd4ec85ec6a0a9ece4870416c1b6cc24f5"
+}

@@ -1,0 +1,29 @@
+{
+  "seed": 473,
+  "blocks": 8,
+  "mode": "packed",
+  "directed": false,
+  "subblocks": 64,
+  "cycles": 4672,
+  "instructions": {
+    "mov": 1408,
+    "and": 608,
+    "dp4a": 1024,
+    "add": 1024,
+    "mul": 128,
+    "srl": 352,
+    "sll": 64,
+    "or": 64
+  },
+  "phases": {
+    "metadata": 512,
+    "accumulator_setup": 192,
+    "codes": 1280,
+    "dot_products": 2560,
+    "scale_correction": 128
+  },
+  "clock_period_ps": 2000,
+  "begin_ps": 8000,
+  "end_ps": 9352000,
+  "workload": "synthetic uniformly sampled codes, metadata, and signed INT8 activations"
+}

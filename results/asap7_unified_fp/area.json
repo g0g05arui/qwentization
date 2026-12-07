@@ -1,0 +1,14 @@
+{
+  "clock_period_ps": 2000,
+  "validation_blocks": 64,
+  "serialized_only": {
+    "cell_area_um2": 1486.25604,
+    "worst_slack_ps": 308.381104
+  },
+  "fusion_capable": {
+    "cell_area_um2": 1512.61668,
+    "worst_slack_ps": 655.688721
+  },
+  "area_delta_um2": 26.360640000000103,
+  "area_delta_percent": 1.7736271066726816
+}
