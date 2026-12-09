@@ -122,12 +122,19 @@ save(fig, "energy")
 # ***** F4: instructions vs energy *****
 fig, ax = plt.subplots(figsize=(128 * MM, 37 * MM))
 xs = [min(x) - 0.5, max(x) + 0.5]
-ax.plot(xs, [intercept + slope * v for v in xs], "--", color="black", lw=0.8)
+ax.plot(xs, [intercept + slope * v for v in xs], "--", color="#666666", lw=0.9)
+label_offsets = {"F16": (6, 0), "Q4_0": (4, -10), "Q4_K": (4, -10), "IQ4_XS": (-15, 17)}
 for f, xi, yi in zip(ORDER, x, y):
-  ax.scatter(xi, yi, s=28, color=color(f), zorder=3)
-  ax.annotate(f, (xi, yi), textcoords="offset points", xytext={"IQ4_NL": (-30, -3), "IQ4_XS": (5, -8), "Q5_K": (-26, 4), "Q4_K": (-4, -12), "Q6_K": (-26, 3)}.get(f, (5, -8)), fontsize=7.5)
-ax.text(0.03, 0.95, f"pJ/byte = {intercept:.0f} + {slope:.1f} × instructions/byte\nr = {r:.2f}, 9 formats", transform=ax.transAxes, va="top", fontsize=8)
-ax.set_xlabel("instructions executed per byte of weights (NVBit)"); ax.set_ylabel("energy above idle\n(pJ / byte)")
+  ax.scatter(xi, yi, s=29, color=color(f), edgecolor="white", lw=0.55, zorder=3)
+  if f in label_offsets:
+    dx, dy = label_offsets[f]
+    leader = dict(arrowstyle="-", color="#666666", lw=0.6, shrinkB=3) if f == "IQ4_XS" else None
+    ax.annotate(f, (xi, yi), textcoords="offset points", xytext=(dx, dy), arrowprops=leader,
+                ha="left" if dx > 0 else "right", va="center", fontsize=8)
+ax.set_xlim(min(x) - 0.65, max(x) + 1.15)
+ax.set_ylim(175, 355)
+ax.set_xlabel("GPU instructions per byte of weights")
+ax.set_ylabel("Energy above idle\n(pJ/byte)")
 save(fig, "instructions")
 
 # ***** F5: dominant cost per group: H100 ablation + loop instruction anatomy *****
@@ -156,16 +163,27 @@ fig.tight_layout(w_pad=1.5)
 save(fig, "cost")
 
 # ***** F6: predicted vs measured board-energy gap *****
-fig, ax = plt.subplots(figsize=(128 * MM, 22 * MM))
+fig, ax = plt.subplots(figsize=(128 * MM, 29 * MM))
 pairs = [("Q4_K − Q4_0", "Q4_K/Q4_0"), ("Q5_K − Q4_0", "Q5_K/Q4_0"), ("Q5_K − Q4_K", "Q5_K/Q4_K")]
-for i, (label, key) in enumerate(pairs):
+ax.set_axisbelow(True)
+ax.grid(axis="x", color="#e6e6e6", linewidth=0.6)
+for i, (_, key) in enumerate(pairs):
   c = sass["comparisons"][key]
   p, m = c["predicted_gap_pj_per_weight"], c["h100_gap_pj_per_weight"]
-  ax.plot([p, m], [i, i], color="#bbb", lw=2, zorder=1)
-  ax.scatter(p, i, s=40, color="white", edgecolor="black", zorder=2, label="predicted from loop instructions" if i == 0 else None)
-  ax.scatter(m, i, s=40, color="black", zorder=2, label="measured on the H100 board" if i == 0 else None)
-ax.set_yticks(range(3), [p[0] for p in pairs]); ax.invert_yaxis(); ax.set_xlim(0, 75)
-ax.set_xlabel("extra energy (pJ / weight)"); ax.set_xlim(0, 80); ax.legend(fontsize=7.5, loc="lower right")
+  # Stagger the markers so a close prediction does not hide the measurement.
+  upper, lower = i - 0.17, i + 0.17
+  ax.plot([p, m], [upper, lower], color="#aaa", lw=1.2, zorder=2)
+  ax.scatter(p, upper, s=27, marker="D", facecolor="white", edgecolor="#333", zorder=3,
+             label="Predicted from inner loop" if i == 0 else None)
+  ax.scatter(m, lower, s=27, color="#333", zorder=3, label="Measured on H100" if i == 0 else None)
+ax.set_yticks(range(len(pairs)), [label for label, _ in pairs], fontsize=8)
+ax.set_ylim(len(pairs) - 0.5, -0.5)
+ax.set_xlim(0, 70)
+ax.set_xticks(range(0, 71, 10))
+ax.tick_params(axis="both", labelsize=8, length=0)
+ax.spines[["left", "bottom"]].set_visible(False)
+ax.set_xlabel("Energy difference (pJ per weight)", fontsize=8)
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1), ncol=2, fontsize=7.5, columnspacing=1.2)
 save(fig, "gap")
 
 # ***** numbers used in the text *****
