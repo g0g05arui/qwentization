@@ -38,9 +38,9 @@
 #set page(width: 297mm, height: 420mm, margin: (x: 11mm, top: 9mm, bottom: 11mm))
 #pop.set-poster-layout(pop.layout-a3 + ("paper": "a3"))
 #pop.set-theme(epfl)
-#pop.update-poster-layout(spacing: gap, body-size: 9.5pt, heading-size: 14pt, title-size: 28pt,
-  authors-size: 13pt, institutes-size: 11pt)
-#set text(font: "Helvetica Neue", size: 9.5pt, fill: epfl-ink)
+#pop.update-poster-layout(spacing: gap, body-size: 11pt, heading-size: 15pt, title-size: 28pt,
+  authors-size: 14pt, institutes-size: 11pt)
+#set text(font: "Helvetica Neue", size: 11pt, fill: epfl-ink)
 #set par(leading: 0.5em)
 #set list(indent: 0pt, body-indent: 5pt, spacing: 0.45em, marker: text(fill: epfl-red, weight: "bold")[•])
 #set block(spacing: gap)
@@ -88,7 +88,7 @@
   #grid(columns: (1fr, 64mm), column-gutter: 5mm, align: top,
     [
       #fig("energy")
-      #align(center, text(size: 8pt, fill: soft)[Labels: bytes per weight (top) and energy per weight (bottom), as reduction factors vs. F16.])
+      #align(center, text(size: 9.5pt, fill: soft)[Labels: bytes per weight (top) and energy per weight (bottom), as reduction factors vs. F16.])
     ],
     [
       - Every compressed format we tested uses more energy per byte than uncompressed 16-bit weights (F16, dashed line).
@@ -124,7 +124,7 @@
       - For Q4_K, we estimate that a dedicated instruction to unpack the 6-bit scales and offsets could eliminate about a quarter of its inner-loop instructions. We have not tested this estimate.
     ],
     pop.column-box(heading: [References])[
-      #set text(size: 8pt)
+      #set text(size: 9pt)
       #grid(
         columns: (1fr, 1fr), column-gutter: 3mm, row-gutter: 3pt, align: top,
         ref(1)[M. Gil et al., “Avant-Garde: Empowering GPUs with scaled numeric formats,” ISCA 2025.],
