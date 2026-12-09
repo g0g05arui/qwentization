@@ -123,20 +123,17 @@
       - Hardware could reduce dequantization work across formats by unpacking scales and offsets once for reuse, or by accelerating table lookups. Avant-Garde #text(fill: epfl-red)[[1]] supports only power-of-two scales on tensor cores.
       - For Q4_K, we estimate that a dedicated instruction to unpack the 6-bit scales and offsets could eliminate about a quarter of its inner-loop instructions. We have not tested this estimate.
     ],
+    pop.column-box(heading: [References])[
+      #set text(size: 8pt)
+      #grid(
+        columns: (1fr, 1fr), column-gutter: 3mm, row-gutter: 3pt, align: top,
+        ref(1)[M. Gil et al., “Avant-Garde: Empowering GPUs with scaled numeric formats,” ISCA 2025.],
+        ref(4)[H. Guo et al., “FLUTE,” EMNLP Findings 2024.],
+        ref(2)[M. Horowitz, “Computing's energy problem,” ISSCC 2014.],
+        ref(5)[Z. Mo et al., “LUT Tensor Core,” ISCA 2025.],
+        ref(3)[P. Patel et al., “Splitwise,” ISCA 2024.],
+        ref(6)[G. I. Meijer et al., “MX-like Tensor Core on an NPU,” arXiv 2026.],
+      )
+    ],
   ),
 )
-
-// ***** references *****
-#v(gap)
-#pop.column-box(heading: [References])[
-  #set text(size: 8pt)
-  #grid(
-    columns: (1fr,) * 3, column-gutter: 5mm, row-gutter: 4pt, align: top,
-    ref(1)[M. Gil et al., “Avant-Garde: Empowering GPUs with scaled numeric formats,” ISCA 2025.],
-    ref(3)[P. Patel et al., “Splitwise,” ISCA 2024.],
-    ref(5)[Z. Mo et al., “LUT Tensor Core,” ISCA 2025.],
-    ref(2)[M. Horowitz, “Computing's energy problem,” ISSCC 2014.],
-    ref(4)[H. Guo et al., “FLUTE,” EMNLP Findings 2024.],
-    ref(6)[G. I. Meijer et al., “MX-like Tensor Core on an NPU,” arXiv 2026.],
-  )
-]
