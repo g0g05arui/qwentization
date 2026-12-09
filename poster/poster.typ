@@ -59,7 +59,7 @@
 
 // ***** title *****
 #pop.title-box(
-  [#text(weight: "bold")[Smaller Weights, Costlier Bytes: Measuring Energy in Quantized LLM Inference]],
+  [#text(weight: "bold")[Quantifying Energy Inefficiencies in Local LLM Inference]],
   authors: [Mihai Indreias, Filip Teodor Corlan],
   logo: image("epfl-logo-white.svg", width: 48mm),
   text-relative-width: 72%,
@@ -69,15 +69,18 @@
 // ***** panels 1 and 2 *****
 #grid(columns: (1fr, 1fr), column-gutter: gap, align: top,
   panel("1", "Introduction")[
-    - Weight quantization reduces memory traffic but adds instructions to unpack and dequantize weights. We measure the energy cost of that work.
-    - We profile batch-1 decoding of Qwen3.8-27B (UD-Q4_K_M) in llama.cpp on an NVIDIA H100. At batch 1, decode is limited by memory bandwidth.
-    - Quantized matrix–vector products (matvecs) account for #num(n.matvec_share, d: 0)% of GPU kernel time in the unfused trace.
+    - Quantization makes it easier to run large language models on edge devices. We investigate how much energy the GPU spends unpacking quantized weights.
+    - We use Qwen3.8-27B (UD-Q4_K_M) as a representative open model.
+    - Local inference typically uses small batches. At batch size 1, decoding is limited by memory bandwidth.
+    - Matrix–vector products (matvecs) dominate decoding: they account for #num(n.matvec_share, d: 0)% of GPU kernel time in our unfused H100 profile.
 
     #fig("decode_time")
   ],
   panel("2", "The formats people actually run")[
-    - GGUF lets llama.cpp use a different quantization format for each tensor. The chart compares each format’s share of weight traffic with its share of matvec time in our model.
-    - The formats differ in how they reconstruct weights: #text(fill: rgb("#4c72b0"))[single scale] (Q8_0, Q4_0), #text(fill: rgb("#b5446e"))[two-level scales plus offsets] (Q4_K, Q5_K, Q6_K), or a #text(fill: rgb("#9a5f00"))[lookup table] (IQ4_NL, IQ4_XS).
+    - llama.cpp, a popular way to run llm models locally, uses GGUF to store model weights.
+    - Each tensor can use a different quantization format, so hardware must support a mix of formats.
+    - The formats fall into three groups: #text(fill: rgb("#4c72b0"))[single scale] (Q8_0, Q4_0), #text(fill: rgb("#b5446e"))[two-level scales plus offsets] (Q4_K, Q5_K, Q6_K), and #text(fill: rgb("#9a5f00"))[lookup table] (IQ4_NL, IQ4_XS).
+    - In addition to block scaling, as used by MX and NVFP4, these formats use offsets and non-uniform codes.
     #fig("composition")
   ],
 )
@@ -88,12 +91,12 @@
   #grid(columns: (1fr, 64mm), column-gutter: 5mm, align: top,
     [
       #fig("energy")
-      #align(center, text(size: 9.5pt, fill: soft)[Labels: bytes per weight (top) and energy per weight (bottom), as reduction factors vs. F16.])
+      #align(center, text(size: 9.5pt, fill: soft)[])
     ],
     [
-      - Every compressed format we tested uses more energy per byte than uncompressed 16-bit weights (F16, dashed line).
-      - Q4_0, Q4_K and IQ4_NL have the same bytes per weight, but Q4_K uses #pct(n.q4k_over_q4_0) more energy per weight than Q4_0.
-      - In these tests, two-level formats run more slowly; lookup formats run fast but draw more power.
+      - Every compressed format we tested costs more energy per byte than F16.
+      - Q4_0, Q4_K and IQ4_NL use the same number of bytes per weight, but Q4_K uses #pct(n.q4k_over_q4_0) more energy per weight than Q4_0.
+      - Two-level formats run more slowly in our tests. Lookup formats run fast but draw more power.
     ],
   )
 ]
@@ -105,9 +108,9 @@
     panel("4", "More GPU instructions, more energy")[
       #fig("instructions")
       We used NVBit to count dynamic GPU instructions per byte of weights. Across nine formats, higher instruction counts per byte correlate with higher H100 board energy per byte ($r = #num(n.fit_r, d: 2)$).
-      The linear fit (dashed) gives a baseline of #num(n.fit_intercept, d: 0) pJ/byte and an incremental cost of #num(n.fit_slope) pJ/instruction. The instruction term accounts for about #pct(n.q4k_instruction_share) of Q4_K’s measured energy above idle.
+      The linear fit gives a baseline of #num(n.fit_intercept, d: 0) pJ/byte and an incremental cost of #num(n.fit_slope) pJ/instruction. The instruction term accounts for about #pct(n.q4k_instruction_share) of Q4_K’s measured energy above idle.
     ],
-    panel("6", "The GPU’s inner loop explains most of the gap")[
+    panel("6", "Instruction counts and bytes read predict energy differences")[
       #fig("gap")
       Each row compares the extra energy per weight of the first format relative to the second. The inner-loop model from Section 4 predicts the measured H100 gaps with 5–20% relative error.
     ],
@@ -120,8 +123,8 @@
     ],
     panel("7", "What it means")[
       - Holding the model’s weight traffic fixed, estimated matvec energy drops by #pct(n.model_saving_f16) at F16’s energy per byte or #pct(n.model_saving_q4_0) at Q4_0’s energy per byte.
-      - Hardware could reduce dequantization work across formats by unpacking scales and offsets once for reuse, or by accelerating table lookups. Avant-Garde #text(fill: epfl-red)[[1]] supports only power-of-two scales on tensor cores.
-      - For Q4_K, we estimate that a dedicated instruction to unpack the 6-bit scales and offsets could eliminate about a quarter of its inner-loop instructions. We have not tested this estimate.
+      - Hardware could reduce dequantization work across formats by unpacking scales and offsets once for reuse, or by accelerating table lookups. Avant-Garde #text(fill: epfl-red)[[1]] supports only power-of-two scales on tensor cores, but during low batchsize decode tasks the tensor cores remain unused.
+      - we estimate that a dedicated instruction to unpack the scales and offsets of low width formats could eliminate about a quarter of the inner-loop instructions, and thus the energy. This still remain an open question since we have not measured this yet.
     ],
     pop.column-box(heading: [References])[
       #set text(size: 9pt)
