@@ -5,9 +5,10 @@
 #   load      global load; the core writes the loaded word (see Row.load in sass.py)
 #   meta/map  deleted (or replaced, with ->) in the no_metadata / no_mapping ablations
 
-.log q4_K_pc.log
+.log llama_pc_20261112_185727/q4_K_pc.log
 .acc R28
-.lane R21
+.thread R21 lane meta
+.unroll 2
 .variants full no_metadata
  2592 LDC R3, c[0x0][0x2c0] ;                           skip
  2608 ULDC UR6, c[0x0][0x2a8] ;                         skip

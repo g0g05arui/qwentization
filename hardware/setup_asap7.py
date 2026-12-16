@@ -8,7 +8,7 @@ from pathlib import Path
 import urllib.request
 
 REVISION = "5d5989f675a395269150ddaa589afc99b3d52696"
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "tools/eda/asap7"
 BASE = f"https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/{REVISION}/"
 FILES = [

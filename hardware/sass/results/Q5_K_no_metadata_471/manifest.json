@@ -1,0 +1,31 @@
+{
+ "mode": "Q5_K_no_metadata",
+ "seed": 471,
+ "directed": null,
+ "blocks": 16,
+ "outputs": 128,
+ "cycles": 9856,
+ "clock_period_ps": 5000,
+ "begin_ps": 20000,
+ "end_ps": 49300000,
+ "predicated_off": 0,
+ "opcodes": {
+  "LD": 2688,
+  "IMAD": 896,
+  "SHF": 1280,
+  "LOP3": 2048,
+  "IDP4A": 1024,
+  "I2FP": 512,
+  "H2F": 512,
+  "FFMA": 512,
+  "FADD": 256,
+  "ST": 128
+ },
+ "roles": {
+  "thread": 384,
+  "load": 2560,
+  "weight_unpack": 4096,
+  "dot": 1024,
+  "fp_epilogue": 1792
+ }
+}

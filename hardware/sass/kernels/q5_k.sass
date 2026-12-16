@@ -1,0 +1,109 @@
+# Q5_K: llama.cpp a4d4f2fd mul_mat_vec_q<type 13>, H100 sm_90, NVBit disassembly.
+# Loop body (not unrolled) = one vec_dot_q5_K_q8_1 call, 16 weights; each thread runs it for blocks kbx and kbx+8.
+# Format: see q4_k.sass. R16 = lane (iqs/2) and R17 = bq8_offset come from the prologue.
+
+.log nvbit_20261112_182338/q5_K_instructions.log
+.acc R29
+.thread R16 lane meta
+.thread R17 2g
+.unroll 1
+.variants full no_metadata
+ 1296 IADD3 R4, P3, R20, R27, RZ ;                      skip
+ 1312 IADD3 R8, P0, R22, R20, RZ ;                      skip
+ 1328 IADD3.X R5, RZ, R25, RZ, P3, !PT ;                skip
+ 1344 IADD3 R10, P3, R23, R20, RZ ;                     skip
+ 1360 LEA.HI.X.SX32 R9, R22, R25.reuse, 0x1, P0 ;       skip
+ 1376 LDG.E.U16.CONSTANT R28, desc[UR10][R4.64+-0x4] ;  load sc A 0 meta
+ 1392 LEA.HI.X.SX32 R11, R23, R25, 0x1, P3 ;            skip
+ 1408 IADD3 R13, P4, R15, R18, RZ ;                     skip
+ 1424 LDG.E.U16.CONSTANT R24, desc[UR10][R4.64+0x4] ;   load sc A 8 meta
+ 1440 LDG.E.CONSTANT R26, desc[UR10][R10.64+0x10] ;     load qh A 0
+ 1456 LDG.E.CONSTANT R32, desc[UR10][R10.64+0x20] ;     load qh A 16
+ 1472 IMAD.X R6, RZ, RZ, R19, P4 ;                      skip
+ 1488 LDG.E.CONSTANT R33, desc[UR10][R8.64+0x40] ;      load q5 A 16
+ 1504 IMAD.WIDE.U32 R12, R13, 0x24, R2 ;                skip
+ 1520 LDG.E.CONSTANT R30, desc[UR10][R8.64+0x30] ;      load q5 A 0
+ 1536 IMAD R7, R6, 0x24, RZ ;                           skip
+ 1552 IADD3 R6, P0, R23, R12, RZ ;                      skip
+ 1568 LDG.E.U16.CONSTANT R35, desc[UR10][R4.64] ;       load sc A 4 meta
+ 1584 IMAD.IADD R13, R13, 0x1, R7 ;                     skip
+ 1600 IMAD.X R7, R13, 0x1, R21, P0 ;                    skip
+ 1616 LDG.E.U16.CONSTANT R11, desc[UR10][R12.64] ;      load d8 A 0
+ 1632 LDG.E.CONSTANT R34, desc[UR10][R6.64+0x14] ;      load q8 A 0 4
+ 1648 LDG.E.CONSTANT R36, desc[UR10][R6.64+0x38] ;      load q8 A 1 4
+ 1664 LDG.E.CONSTANT R37, desc[UR10][R6.64+0x4] ;       load q8 A 0 0
+ 1680 LDG.E.CONSTANT R10, desc[UR10][R6.64+0x28] ;      load q8 A 1 0
+ 1696 MOV R4, R20 ;                                     skip
+ 1712 IMAD.MOV.U32 R5, RZ, RZ, R25 ;                    skip
+ 1728 LDG.E.U16.CONSTANT R12, desc[UR10][R12.64+0x24] ; load d8 A 1
+ 1744 LDG.E.CONSTANT R13, desc[UR10][R4.64] ;           load dm A meta
+ 1760 ISETP.GT.AND P0, PT, R16, 0x7, PT ;               meta
+ 1776 @P0 IMAD.MOV.U32 R8, RZ, RZ, RZ ;                 meta
+ 1792 UMOV UR4, 0x1010101 ;                             meta
+ 1808 IADD3 R31, R31, 0x8, RZ ;                         skip
+ 1824 IADD3 R20, P3, R20, 0x580, RZ ;                   skip
+ 1840 VIADD R15, R15, 0x40 ;                            skip
+ 1856 IMAD.X R25, RZ, RZ, R25, P3 ;                     skip
+ 1872 LOP3.LUT R6, R28.reuse, 0x3f3f, RZ, 0xc0, !PT ;   meta
+ 1888 LOP3.LUT R28, R28, 0xc0c0, RZ, 0xc0, !PT ;        meta
+ 1904 LOP3.LUT R9, R24, 0xf0f, RZ, 0xc0, !PT ;          meta
+ 1920 SHF.R.S32.HI R26, RZ, R17.reuse, R26 ;
+ 1936 @P0 IMAD.HI.U32 R6, R28, 0x40000000, R8 ;         meta
+ 1952 SHF.R.S32.HI R32, RZ, R17, R32 ;
+ 1968 IMAD.SHL.U32 R9, R26, 0x10, RZ ;
+ 1984 SHF.R.U32.HI R4, RZ, 0x4, R33 ;
+ 2000 IMAD.SHL.U32 R5, R32, 0x8, RZ ;
+ 2016 SHF.R.U32.HI R24, RZ, 0x4, R24 ;                  meta
+ 2032 LOP3.LUT R8, R30, 0xf0f0f0f, RZ, 0xc0, !PT ;
+ 2048 LOP3.LUT R4, R4, 0xf0f0f0f, RZ, 0xc0, !PT ;
+ 2064 LOP3.LUT R7, R33, 0xf0f0f0f, RZ, 0xc0, !PT ;
+ 2080 LOP3.LUT R8, R8, 0x10101010, R9, 0xf8, !PT ;
+ 2096 LOP3.LUT R33, R4, 0x10101010, R5, 0xf8, !PT ;
+ 2112 LOP3.LUT R9, R35.reuse, 0x3f3f, RZ, 0xc0, !PT ;   meta
+ 2128 @P0 IMAD.MOV.U32 R4, RZ, RZ, RZ ;                 meta
+ 2144 LOP3.LUT R5, R24, 0xf0f, RZ, 0xc0, !PT ;          meta
+ 2160 LOP3.LUT R35, R35, 0xc0c0, RZ, 0xc0, !PT ;        meta
+ 2176 SHF.L.U32 R28, R32, 0x4, RZ ;
+ 2192 SHF.R.U32.HI R30, RZ, 0x4, R30 ;
+ 2208 IMAD.SHL.U32 R26, R26, 0x8, RZ ;
+ 2224 LOP3.LUT R7, R7, 0x10101010, R28, 0xf8, !PT ;
+ 2240 @P0 IMAD.HI.U32 R9, R35, 0x40000000, R4 ;         meta
+ 2256 LOP3.LUT R30, R30, 0xf0f0f0f, RZ, 0xc0, !PT ;
+ 2272 IDP.4A.S8.S8 R7, R7, R34, RZ ;
+ 2288 LOP3.LUT R5, R30, 0x10101010, R26, 0xf8, !PT ;
+ 2304 IDP.4A.S8.S8 R34, R34, UR4, RZ ;                  meta
+ 2320 LOP3.LUT R26, R6, 0xffff, RZ, 0xc0, !PT ;         meta
+ 2336 LOP3.LUT R28, R9.reuse, 0xffff, RZ, 0xc0, !PT ;   meta
+ 2352 IDP.4A.S8.S8 R4, R33, R36, RZ ;
+ 2368 SHF.R.U32.HI R26, RZ, 0x8, R26 ;                  meta
+ 2384 IDP.4A.S8.S8 R8, R8, R37, R7 ;
+ 2400 SHF.R.U32.HI R28, RZ, 0x8, R28 ;                  meta
+ 2416 IDP.4A.S8.S8 R37, R37, UR4, R34 ;                 meta
+ 2432 LOP3.LUT R24, R9, 0x3f, RZ, 0xc0, !PT ;           meta
+ 2448 IDP.4A.S8.S8 R7, R36, UR4, RZ ;                   meta
+ 2464 LOP3.LUT R9, R26, 0xffff, RZ, 0xc0, !PT ;         meta
+ 2480 IDP.4A.S8.S8 R4, R5, R10, R4 ;
+ 2496 LOP3.LUT R5, R6, 0x3f, RZ, 0xc0, !PT ;            meta
+ 2512 IDP.4A.S8.S8 R7, R10, UR4, R7 ;                   meta
+ 2528 LOP3.LUT R28, R28, 0xffff, RZ, 0xc0, !PT ;        meta
+ 2544 IMAD R24, R37, R24, RZ ;                          meta
+ 2560 IMAD R5, R8, R5, RZ ;                             meta
+ 2576 IMAD R9, R4, R9, RZ ;                             meta -> I2FP.F32.S32 R6, R4
+ 2592 IMAD R28, R7, R28, RZ ;                           meta
+ 2608 I2FP.F32.S32 R7, R24 ;                            meta
+ 2624 HADD2.F32 R4, -RZ, R11.H0_H0 ;
+ 2640 I2FP.F32.S32 R5, R5 ;                             meta -> I2FP.F32.S32 R5, R8
+ 2656 HADD2.F32 R12, -RZ, R12.H0_H0 ;
+ 2672 I2FP.F32.S32 R28, R28 ;                           meta
+ 2688 FFMA.FTZ R7, R4.reuse, R7, RZ ;                   meta
+ 2704 ISETP.GE.AND P0, PT, R31, UR6, PT ;               skip
+ 2720 HADD2.F32 R8, -RZ, R13.H1_H1 ;                    meta
+ 2736 I2FP.F32.S32 R6, R9 ;                             meta
+ 2752 FFMA.FTZ R5, R4, R5, RZ ;
+ 2768 FFMA.FTZ R7, R12, R28, R7 ;                       meta
+ 2784 HADD2.F32 R4, -RZ, R13.H0_H0 ;                    meta
+ 2800 FFMA.FTZ R5, R12, R6, R5 ;
+ 2816 FMUL.FTZ R8, R7, R8 ;                             meta
+ 2832 FFMA.FTZ R4, R5, R4, -R8 ;                        meta
+ 2848 FADD.FTZ R29, R4, R29 ;                           meta -> FADD.FTZ R29, R5, R29
+ 2864 @!P0 BRA 0x510 ;                                  skip

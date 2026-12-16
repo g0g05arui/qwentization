@@ -106,11 +106,6 @@ for ax, key, label, scale in [(a1, "pj_b", "Energy above idle\n(pJ/byte)", 1), (
   ax.tick_params(axis="x", labelsize=7.5, rotation=35, length=0)
   ax.tick_params(axis="y", labelsize=7.5)
   plt.setp(ax.get_xticklabels(), ha="right", rotation_mode="anchor")
-for i, f in enumerate(ORDER[1:], start=1):
-  data = h100["F16"]["bpw"] / h100[f]["bpw"]
-  energy = h100["F16"]["pj_w"] / h100[f]["pj_w"]
-  a1.annotate(f"{data:.1f}×\n{energy:.1f}×", (i, h100[f]["pj_b"]), xytext=(0, 3),
-              textcoords="offset points", ha="center", va="bottom", fontsize=7, linespacing=1.05)
 a1.set_ylim(0, 450)
 a1.set_yticks(range(0, 401, 100))
 a2.set_ylim(0, 2.6)

@@ -2,21 +2,6 @@ build/
 build-*/
 *.swp
 .DS_Store
-# Downloaded EDA tools and predictive cell libraries (see hardware/q4k/).
+# Downloaded EDA tools and predictive cell libraries (see hardware/setup_asap7.py, hardware/eda.py).
 /tools/eda/
 __pycache__/
-
-# Keep reproducible ASAP7 build artifacts local, even when copied into results.
-# Preserve summaries, samples, workload manifests and machine-readable power reports.
-/results/asap7_*/**/baseline_mapped.v
-/results/asap7_*/**/baseline_mapped.json
-/results/asap7_*/**/asap7_functional.v
-/results/asap7_*/**/asap7_tt.lib
-/results/asap7_*/**/abc.constr
-/results/asap7_*/**/synth.ys
-/results/asap7_*/**/*.log
-/results/asap7_*/**/*.hex
-/results/asap7_*/**/activity.vcd*
-/results/asap7_*/**/power.tcl
-/results/asap7_*/**/power.txt
-/results/asap7_*/**/unannotated.txt

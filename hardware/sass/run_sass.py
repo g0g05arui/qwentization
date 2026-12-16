@@ -5,10 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent / "q4k"), str(HERE.parent / "q4k/transformer")]
-from measure_fp import hardfloat  # noqa: E402
-from run_baseline import ROOT, power, run, synthesize  # noqa: E402
-from summarize import read_run  # noqa: E402
+sys.path.insert(0, str(HERE.parent))
+from eda import ROOT, hardfloat, power, read_run, run, synthesize  # noqa: E402
 from sass import WEIGHTS, Row, cases, encode, execute, kernel, program  # noqa: E402
 
 BUILD, OUT, RES = HERE / "build", HERE / "results", ROOT / "results"
@@ -32,17 +30,25 @@ def simulate(exe, dir, period, vcd=False):
        *([f"+vcd={dir}/activity.vcd"] if vcd else [])], log)
   assert "PASS" in log.read_text(), log
 
-def h100(fmt):
-  "board energy above idle, bandwidth, NVBit thread-level instructions, reconstruction-bench ablation times"
-  name, log = "q" + fmt[1:], kernel(fmt)[0]["log"][0]
-  e = next(r for r in csv.DictReader(open(next(RES.glob("h100_all_formats_*_summary.csv")))) if r["type"] == name)
-  t = {r["variant"].removesuffix("_DIAGNOSTIC"): float(r["mean_us"]) for r in csv.DictReader(open(RES / "reconstruction_20261112_185350/summary.csv"))
-       if r["format"] == name and r["mode"] == "matvec" and r["m"] == "17408"}
-  n = sum(int(r["count"]) for r in csv.DictReader(open(RES / "llama_pc_20261112_185727/instruction_addresses.csv"))
-          if r["log"] == log and "mul_mat_vec_q" in r["function"])
-  return dict(board_pj_per_weight=float(e["pj_per_weight_active"]), gb_per_s=float(e["gb_per_s"]),
-              kernel_instructions_per_256_weights=256 * n / (8 * 17408 * 5120),  # 8 launches of 17408 x 5120
-              ablation_time_saving={v: 1 - x / t["full"] for v, x in t.items() if v != "full"})
+def h100():
+  """Per format: board energy above idle, bytes and NVBit thread-level kernel instructions per weight (8 launches of
+  17408 x 5120), reconstruction-bench ablation times; plus the status report's fit pJ/byte = a + b * instructions/byte."""
+  rows = list(csv.DictReader(open(next(RES.glob("h100_all_formats_*_summary.csv")))))
+  energy = {t: {k: statistics.mean(float(r[k]) for r in rows if r["type"] == t) for k in ("pj_per_weight_active", "bytes_per_weight", "gb_per_s")}
+            for t in {r["type"] for r in rows}}  # mean of the three passes
+  times = [r for r in csv.DictReader(open(RES / "reconstruction_20261112_185350/summary.csv")) if r["mode"] == "matvec" and r["m"] == "17408"]
+  gpu = {}
+  for log in sorted((RES / "nvbit_20261112_182338").glob("*_instructions.log")):
+    name, e = log.name.removesuffix("_instructions.log"), energy[log.name.removesuffix("_instructions.log")]
+    n = list(map(int, re.findall(r"kernel \d+ - .*mul_mat_vec.*?kernel instructions (\d+)", log.read_text())))
+    t = {r["variant"].removesuffix("_DIAGNOSTIC"): float(r["mean_us"]) for r in times if r["format"] == name}
+    gpu[name.upper()] = dict(board_pj_per_weight=float(e["pj_per_weight_active"]), bytes_per_weight=float(e["bytes_per_weight"]),
+                             gb_per_s=float(e["gb_per_s"]), instructions_per_weight=sum(n) / (len(n) * 17408 * 5120),
+                             ablation_time_saving={v: 1 - x / t["full"] for v, x in t.items() if v != "full"})
+  per_byte = lambda k: [g[k] / g["bytes_per_weight"] for g in gpu.values()]
+  b, a = statistics.linear_regression(per_byte("instructions_per_weight"), per_byte("board_pj_per_weight"))
+  fit = dict(pj_per_byte=a, pj_per_instruction=b, r=statistics.correlation(per_byte("instructions_per_weight"), per_byte("board_pj_per_weight")))
+  return gpu, fit
 
 def summarize(period):
   rows = [read_run(d) for d in sorted((BUILD / "runs").iterdir())]
@@ -62,21 +68,26 @@ def summarize(period):
                              cycles_per_256w=cyc, weights_per_ns=256 / (cyc * period / 1000), dynamic_mw=1e3 * statistics.mean(r["dynamic_power_w"] for r in g),
                              instructions_per_256w={k: x * 256 / WEIGHTS for k, x in m["roles"].items()},
                              predicated_off_per_256w=m["predicated_off"] * 256 / WEIGHTS)
-  gpu = {f: h100(f) for f in ("Q4_K", "Q4_0")}
-  K, O = res["Q4_K_full"], res["Q4_0_full"]
+  gpu, fit = h100()
+  def compare(f, base="Q4_0"):  # f vs base: ASAP7 slice, H100 board, and the H100 fit applied to the executed slice
+    A, B, G, H = res[f + "_full"], res[base + "_full"], gpu[f.upper()], gpu[base.upper()]
+    executed = lambda c: (c["cycles_per_256w"] - c["instructions_per_256w"]["thread"] - c["predicated_off_per_256w"]) / 256
+    extra = executed(A) - executed(B)
+    return dict(asap7_energy=A["dynamic_pj_per_256w"] / B["dynamic_pj_per_256w"], asap7_cycles=A["cycles_per_256w"] / B["cycles_per_256w"],
+                h100_board_energy=G["board_pj_per_weight"] / H["board_pj_per_weight"], h100_time_per_weight=G["bytes_per_weight"] / G["gb_per_s"] / (H["bytes_per_weight"] / H["gb_per_s"]),
+                h100_instructions=G["instructions_per_weight"] / H["instructions_per_weight"], slice_extra_instructions_per_weight=extra,
+                h100_gap_pj_per_weight=G["board_pj_per_weight"] - H["board_pj_per_weight"],
+                predicted_gap_pj_per_weight=fit["pj_per_instruction"] * extra + fit["pj_per_byte"] * (G["bytes_per_weight"] - H["bytes_per_weight"]))
   summary = dict(
-    q4k_over_q4_0=dict(asap7_energy=K["dynamic_pj_per_256w"] / O["dynamic_pj_per_256w"], asap7_cycles=K["cycles_per_256w"] / O["cycles_per_256w"],
-                       h100_board_energy=gpu["Q4_K"]["board_pj_per_weight"] / gpu["Q4_0"]["board_pj_per_weight"],
-                       h100_time=gpu["Q4_0"]["gb_per_s"] / gpu["Q4_K"]["gb_per_s"],
-                       h100_instructions=gpu["Q4_K"]["kernel_instructions_per_256_weights"] / gpu["Q4_0"]["kernel_instructions_per_256_weights"]),
+    comparisons={"Q4_K/Q4_0": compare("Q4_K"), "Q5_K/Q4_0": compare("Q5_K"), "Q5_K/Q4_K": compare("Q5_K", "Q4_K")},
     ablation_savings={k: dict(asap7_energy=1 - c["dynamic_pj_per_256w"] / res[k[:4] + "_full"]["dynamic_pj_per_256w"],
                               asap7_cycles=1 - c["cycles_per_256w"] / res[k[:4] + "_full"]["cycles_per_256w"],
-                              h100_time=gpu[k[:4]]["ablation_time_saving"].get(k[5:]))
+                              h100_time=gpu[k[:4].upper()]["ablation_time_saving"].get(k[5:]))
                       for k, c in res.items() if not k.endswith("full")},
-    cases=res, h100=gpu, clock_period_ps=period, worst_slack_ps=min(r["worst_slack_ps"] for r in rows), registers=56,
+    cases=res, h100=gpu, h100_fit=fit, clock_period_ps=period, worst_slack_ps=min(r["worst_slack_ps"] for r in rows), registers=56,
     cell_area_um2=float(re.findall(r"Chip area for module.*?:\s*([\d.]+)", (BUILD / "synthesis.log").read_text())[-1]))
   (OUT / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-  print(json.dumps({k: summary[k] for k in ("q4k_over_q4_0", "ablation_savings")}, indent=1))
+  print(json.dumps({k: summary[k] for k in ("comparisons", "ablation_savings", "h100_fit")}, indent=1))
 
 if __name__ == "__main__":
   p = argparse.ArgumentParser()

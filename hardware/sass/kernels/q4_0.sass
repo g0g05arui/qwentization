@@ -2,8 +2,9 @@
 # Unrolled loop body = one thread, two vec_dot_q4_0_q8_1 calls (A: block kbx, B: kbx+64), 32 weights.
 # Format: see q4_k.sass.
 
-.log q4_0_pc.log
+.log llama_pc_20261112_185727/q4_0_pc.log
 .acc R10
+.unroll 2
 .variants full no_mapping no_metadata codes_only
  1808 LDC R8, c[0x0][0x2c0] ;                            skip
  1824 ULDC UR6, c[0x0][0x2a8] ;                          skip
