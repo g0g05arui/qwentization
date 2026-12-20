@@ -21,11 +21,11 @@
 #let plot(name) = image("../poster/figures/" + name + ".svg", width: 100%)
 #place(top + center, scope: "parent", float: true, clearance: 14pt)[
   #align(center)[
-    #text(size: 17pt, weight: "bold")[Quantifying Energy Inefficiencies in\
-    Local LLM Inference]
-    #v(4pt)
-    #text(size: 12pt)[Mihai Indreias #h(2em) Filip Teodor Corlan]\
-    EPFL, Lausanne, Switzerland #h(1em) · #h(1em) CS471 Final Report
+    #text(size: 18pt, weight: "bold")[Quantifying Energy Inefficiencies\
+    in Local LLM Inference]
+    #v(6pt)
+    #text(size: 12pt)[Mihai Indreias and Filip Teodor Corlan]\
+    #text(size: 10pt, style: "italic")[EPFL, Lausanne, Switzerland]
   ]
 ]
 
@@ -43,7 +43,7 @@ We use a trace of a 27B-parameter Qwen model to select formats and compare them 
 
 == Why the project changed direction
 
-Our proposal asked whether the operand transformations and tensor-core extensions of Avant-Garde \[1\] would speed up mixed-format GGUF inference. We planned to check how closely a Hopper simulation matched real hardware and compare kernel cycles over several batch sizes. The first profiles confirmed the importance of linear layers but changed our choice of execution unit and metric.
+Our proposal asked whether the operand transformations and tensor-core extensions of Avant-Garde \[1\] would speed up mixed-format GGUF inference. The first profiles confirmed the importance of linear layers but changed our choice of execution unit and metric.
 
 During prefill, many prompt positions reuse the same weights. During batch-one decode, two useful arithmetic operations per weight give approximately $2 / b$ operations per stored byte for $b$ bytes per weight, ignoring activations and outputs. For Q4_K this is only 3.56 operations/byte. The model streams about 15.49 GB of weight data per step, far more than fits in cache. Faster multiply-adds alone cannot reduce that traffic. The decode kernels we profiled use packed integer dot products on general-purpose execution lanes. A tensor-core modification would miss that path without a change in dispatch and dataflow.
 
@@ -71,16 +71,16 @@ GGUF records a type for each tensor. We group formats by the work they require, 
 
 #figure(table(
   columns: (1fr, auto, 2.3fr), align: (left, right, left),
-  line, [*Format*], [*B / weights*], [*Operand preparation*], thin,
-  [Q8_0], [34 / 32], [Signed byte, one scale],
-  [Q4_0], [18 / 32], [Nibble minus eight, one scale],
-  [Q4_1], [20 / 32], [Nibble, scale and offset], thin,
-  [Q4_K], [144 / 256], [Six-bit scales and minima],
-  [Q5_K], [176 / 256], [Same metadata, fifth bit plane],
-  [Q6_K], [210 / 256], [Split codes, signed group scales], thin,
-  [IQ4_NL], [18 / 32], [16-entry table, one scale],
-  [IQ4_XS], [136 / 256], [Table and split group scales], line,
-), caption: [Native GGUF blocks. Byte counts include metadata. F16 stores two bytes per weight.]) <layouts>
+  line, [*Format*], [*B/weight*], [*Operand preparation*], thin,
+  [Q8_0], [1.0625], [Signed byte, one scale],
+  [Q4_0], [0.5625], [Nibble minus eight, one scale],
+  [Q4_1], [0.6250], [Nibble, scale and offset], thin,
+  [Q4_K], [0.5625], [Six-bit scales and minima],
+  [Q5_K], [0.6875], [Same metadata, fifth bit plane],
+  [Q6_K], [0.8203], [Split codes, signed group scales], thin,
+  [IQ4_NL], [0.5625], [16-entry table, one scale],
+  [IQ4_XS], [0.5313], [Table and split group scales], line,
+), caption: [Bytes per weight, including metadata, and the operations needed to unpack each format. F16 uses 2 bytes per weight.]) <layouts>
 
 Three encodings in @layouts have identical payload sizes. Eight Q4_0 blocks store 128 bytes of codes and 16 bytes of scales. Q4_K devotes the same 16 bytes to two FP16 factors and twelve bytes containing eight pairs of six-bit fields. IQ4_NL has the footprint of Q4_0 but replaces the subtraction with a nonlinear mapping. This comparison holds stored size constant while varying the access pattern and reconstruction arithmetic.
 
@@ -104,7 +104,7 @@ H3: Reducing reconstruction work saves more than 10% of energy per generated tok
 
 = Experimental methodology
 
-== From a checkpoint to an operation
+== Profiling decode kernels and estimating weight traffic
 
 We began with a Qwen3.8-27B Q4_0 checkpoint. An initial unprofiled run reached 84.43 tokens/s in decode. Profiling revealed that even this checkpoint dispatched kernels for several weight types. We switched to the mixed UD-Q4_K_M checkpoint to characterize that diversity, then isolated individual formats in a fixed-shape benchmark.
 
@@ -190,33 +190,13 @@ Omitting Q4_K scale and offset work nearly closes the difference from the simple
 
 The full diagnostic IQ4_XS kernel takes 1,243 µs per pass versus 114.5 µs for ggml. The diagnostic uses a constant-memory table, whereas the native kernel implements the lookup with byte permutations. We therefore use the within-kernel timing differences to identify expensive steps and inspect the native code to see how ggml implements them.
 
-= Inner-loop analysis and simulation
-
-== What the compiled loop does
+= Analysis of the compiled inner loop
 
 We inspected the unrolled H100 machine-code (SASS) bodies for Q4_K and Q4_0 in the NVBit disassembly. We grouped instructions by the operands they produce and normalized the counts to 256 weights. This view focuses on the dot product and its inputs, excluding address setup, loop control and cross-thread reduction. The whole-kernel counts in @board include those costs.
 
 Of 1,056 instructions counted per 256 Q4_K weights, 632 (59.8%) handle group metadata and corrections. Weight unpacking accounts for just 96; loads, dot products, floating-point completion and thread setup account for 128, 64, 112 and 24. Multiple threads reconstruct fields from the same packed metadata. The 632 instructions include downstream uses of those fields, so the share is larger than the cost of extracting the six-bit codes alone.
 
 The corresponding Q4_0 count is 480. Q4_K therefore requires $2.20 times$ as many instructions in the selected loop, but only $1.48 times$ as many in the full kernel. Common work outside the loop dilutes the instruction ratio. On the H100, elapsed time grows by $1.16 times$ and active board energy by $1.21 times$. The extra instructions have a larger effect on energy than on elapsed time.
-
-== Checking pairwise predictions
-
-#figure(table(
-  columns: (1fr,auto,auto,auto), align: (left,right,right,right),
-  line, [*Difference*], [*Loop estimate*], [*Board*], [*Error*], thin,
-  [Q4_K − Q4_0], [32.36], [30.91], [4.7%],
-  [Q5_K − Q4_0], [60.65], [66.39], [8.6%],
-  [Q5_K − Q4_K], [28.30], [35.49], [20.3%], line,
-), caption: [Inner-loop estimates versus measured active energy differences in pJ/weight. Error is relative to the measured gap.]) <gaps>
-
-The inner-loop estimates from our poster use the selected loop instructions in place of whole-kernel counts (@gaps). For the matched-size Q4_K and Q4_0 pair, the estimate differs from measurement by 1.45 pJ/weight, or 4.7%. The largest relative error, 20.3%, occurs between Q5_K and Q4_K, which differ in both stored bytes and instruction mix. The three comparisons form an in-sample consistency check: two pairwise differences determine the third.
-
-== Accel-Sim timing versus the H100
-
-We revisited the original simulation plan with Accel-Sim 2.0.1’s SM90 H100 configuration \[8\]. A separate streaming test used four $6 144 times 5 120$ Q4_K matrices (70.78 MB). The four original simulated launches took 32,324–32,443 cycles, about 16.4 µs at 1.98 GHz, versus a native median of 14.01 µs across 32 launches. For a cache-resident test, the second simulated launch took 10,330 cycles (5.22 µs), versus a warm native median of 3.46 µs. These comparisons use different sample counts and show roughly 17% and 51% timing discrepancies.
-
-The simulator’s 17% streaming timing error exceeds the 16.2% runtime difference we measured between Q4_K and Q4_0. This comparison reinforced our decision to use native H100 timing and board energy as the basis for the format study.
 
 = System implications
 
@@ -275,4 +255,3 @@ Artifact availability. The accompanying implementation includes the ggml energy 
 
 \[7\] O. Villa et al., “NVBit: A Dynamic Binary Instrumentation Framework for NVIDIA GPUs,” MICRO, 2019.
 
-\[8\] M. Khairy et al., “Accel-Sim: An Extensible Simulation Framework for Validated GPU Modeling,” ISCA, 2020.
