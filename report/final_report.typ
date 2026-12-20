@@ -1,4 +1,4 @@
-#set document(title: "Smaller Weights, Costlier Bytes: The Energy Cost of Quantized LLM Decoding", author: ("Mihai Indreias", "Filip Teodor Corlan"))
+#set document(title: "Quantifying Energy Inefficiencies in Local LLM Inference", author: ("Mihai Indreias", "Filip Teodor Corlan"))
 #set page(paper: "us-letter", margin: (x: 0.67in, y: 0.68in), numbering: "1", columns: 2)
 #set columns(gutter: 0.24in)
 #set text(font: ("Times New Roman", "Libertinus Serif"), size: 10pt, lang: "en")
@@ -21,8 +21,8 @@
 #let plot(name) = image("../poster/figures/" + name + ".svg", width: 100%)
 #place(top + center, scope: "parent", float: true, clearance: 14pt)[
   #align(center)[
-    #text(size: 17pt, weight: "bold")[Smaller Weights, Costlier Bytes:\
-    The Energy Cost of Quantized LLM Decoding]
+    #text(size: 17pt, weight: "bold")[Quantifying Energy Inefficiencies in\
+    Local LLM Inference]
     #v(4pt)
     #text(size: 12pt)[Mihai Indreias #h(2em) Filip Teodor Corlan]\
     EPFL, Lausanne, Switzerland #h(1em) · #h(1em) CS471 Final Report
@@ -43,9 +43,9 @@ We use a trace of a 27B-parameter Qwen model to select formats and compare them 
 
 == Why the project changed direction
 
-Our proposal asked whether the operand transformations and tensor-core extensions of Avant-Garde \[1\] would speed up mixed-format GGUF inference. We planned to validate a Hopper simulation and compare kernel cycles over several batch sizes. The first profiles confirmed the importance of linear layers but changed our choice of execution unit and metric.
+Our proposal asked whether the operand transformations and tensor-core extensions of Avant-Garde \[1\] would speed up mixed-format GGUF inference. We planned to check how closely a Hopper simulation matched real hardware and compare kernel cycles over several batch sizes. The first profiles confirmed the importance of linear layers but changed our choice of execution unit and metric.
 
-During prefill, many prompt positions reuse the same weights. During batch-one decode, two useful arithmetic operations per weight give approximately $2 / b$ operations per stored byte for $b$ bytes per weight, ignoring activations and outputs. For Q4_K this is only 3.56 operations/byte. The model streams about 15.49 GB of weight data per step, far more than fits in cache. Faster multiply-adds alone cannot reduce that traffic. Moreover, the observed decode kernels use packed integer dot products on general-purpose execution lanes. A tensor-core modification would miss that path without a change in dispatch and dataflow.
+During prefill, many prompt positions reuse the same weights. During batch-one decode, two useful arithmetic operations per weight give approximately $2 / b$ operations per stored byte for $b$ bytes per weight, ignoring activations and outputs. For Q4_K this is only 3.56 operations/byte. The model streams about 15.49 GB of weight data per step, far more than fits in cache. Faster multiply-adds alone cannot reduce that traffic. The decode kernels we profiled use packed integer dot products on general-purpose execution lanes. A tensor-core modification would miss that path without a change in dispatch and dataflow.
 
 This difference in weight reuse motivates separate treatment of the two phases \[2\]. At low arithmetic intensity, the cost of preparing operands appears in two ways: lower effective bandwidth or higher power at nearly unchanged throughput. Energy captures both because it integrates power over time. We therefore made energy per weight our primary metric, narrowed the study to sustained single-sequence decode and used prefill as a contrast.
 
@@ -53,9 +53,9 @@ This difference in weight reuse motivates separate treatment of the two phases \
 
 Local inference on edge devices motivates both the workload and the metric. A single user generates one sequence at a time, with no unrelated requests to batch together. Limited memory capacity favors compressed checkpoints, while battery and thermal budgets make the energy required to process those weights important. A 27B model puts sustained pressure on memory even at four bits per weight.
 
-We chose the H100 on EPFL’s Kuma cluster to isolate the cost of the representation. The full checkpoint fits on one GPU, eliminating host offload and transfers between GPUs. The H100 runs the same inference library across all nine formats, exposes a cumulative board-energy counter and supports tracing of compiled instructions. Its high memory bandwidth makes operand preparation especially visible: the faster memory delivers packed bytes, the more weights the processor must reconstruct per second to keep pace.
+We chose the H100 on EPFL’s Kuma cluster because it lets us measure both the energy a kernel uses and the work it does to unpack weights. The full checkpoint fits on one GPU, so we can profile decoding without moving weights from the CPU or between GPUs. We then benchmark all nine formats with the same inference library and matrix dimensions. The H100’s board-energy counter tells us how much energy each run uses, while instruction traces show which extra operations each format requires.
 
-The H100 measurements do not predict energy savings on edge devices. The energy cost of moving data relative to arithmetic depends on the memory hierarchy \[3\]. An edge processor with shared LPDDR and an H100 with HBM face the same packed fields but different balances of bandwidth and instruction throughput.
+The H100’s high memory bandwidth also makes it a useful test of how quickly kernels can unpack weights. The faster memory supplies packed weights, the less time a kernel has to unpack them before it falls behind. An edge processor must unpack the same fields, but its shared LPDDR memory and the H100’s HBM differ in speed and energy cost relative to arithmetic \[3\]. The traces therefore tell us which operations to investigate on an edge device; measuring the energy savings requires testing on that device.
 
 = Design space and related work
 
