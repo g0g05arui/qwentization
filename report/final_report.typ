@@ -33,13 +33,11 @@
 
 = Introduction
 
-During autoregressive decoding, each generated token determines the input to the next step. With one active sequence, a dense projection reads a matrix to multiply it by a single vector. Compressing the weights reduces the bytes read per token while preserving the number of multiply-adds.
+The smallest weight format in our H100 benchmarks ranks third in energy efficiency per weight. During single-sequence decoding, each dense projection reads a weight matrix for every generated token. Compression reduces the number of bytes the GPU reads, but the GPU must also reconstruct the operands. How much energy does that work cost?
 
-The difficulty is that a storage format is also a program for reconstructing operands. Four bits can represent a centered integer, a coefficient with a local scale and offset, or an index into a table. The GPU must interpret those bits on every pass. A fused kernel can avoid writing expanded weights to memory, yet still spend instructions and register accesses on every group. Measuring only tokens per second misses work that overlaps memory stalls.
+Three formats let us compare reconstruction costs at equal storage: Q4_0, Q4_K and IQ4_NL each store 256 weights in 144 bytes. Relative to Q4_0, Q4_K consumes 21.1% more energy above idle because it runs longer. IQ4_NL finishes sooner than Q4_0 but consumes 15.6% more energy because it draws more power.
 
-We ask: how much energy does compression save relative to the bytes it eliminates, and which reconstruction steps explain the difference? The distinction affects format selection. In our measurements, the smallest representation by byte count ranks third in energy efficiency per weight.
-
-We make three contributions. First, we trace a real decode workload to select representative formats, then compare them at fixed matrix dimensions, including three formats with identical storage costs. Second, we connect whole-board measurements to dynamic instruction counts, compiled inner loops and targeted removal of reconstruction steps. Third, we combine the per-format measurements with the checkpoint’s tensor mix to identify which formats contribute most to the gap between compression and energy savings.
+We use a trace of a 27B-parameter Qwen model to select formats and compare them at fixed matrix dimensions. We then count executed instructions, inspect compiled loops and remove individual reconstruction steps in diagnostic kernels. Finally, we weight each format’s measured energy per byte by its share of the checkpoint’s weight traffic to identify where optimization could save the most energy.
 
 = Motivation and problem definition
 
@@ -57,7 +55,7 @@ Local inference on edge devices motivates both the workload and the metric. A si
 
 We chose the H100 on EPFL’s Kuma cluster to isolate the cost of the representation. The full checkpoint fits on one GPU, eliminating host offload and transfers between GPUs. The H100 runs the same inference library across all nine formats, exposes a cumulative board-energy counter and supports tracing of compiled instructions. Its high memory bandwidth makes operand preparation especially visible: the faster memory delivers packed bytes, the more weights the processor must reconstruct per second to keep pace.
 
-The distinction between workload and platform matters because the energy cost of moving data relative to arithmetic depends on the memory hierarchy \[3\]. An edge processor with shared LPDDR and an H100 with HBM face the same packed fields but different balances of bandwidth and instruction throughput. Holding the platform fixed lets us compare formats under one memory hierarchy while preserving the single-user access pattern that motivated the study.
+The H100 measurements do not predict energy savings on edge devices. The energy cost of moving data relative to arithmetic depends on the memory hierarchy \[3\]. An edge processor with shared LPDDR and an H100 with HBM face the same packed fields but different balances of bandwidth and instruction throughput.
 
 = Design space and related work
 
@@ -254,7 +252,6 @@ Q4_K and Q5_K share a six-bit scale and minimum layout. The repeated extraction 
 
 IQ4_XS calls for a different experiment. Its native kernel uses byte permutations to map four-bit indices to signed values. Comparing alternative mapping sequences with the codebook and numerical outputs fixed directly tests the cost of lookup. In both experiments, the equal-size results make energy per weight the deciding metric: a faster kernel can still draw enough additional power to consume more energy.
 
-#colbreak()
 = Conclusion
 
 Compression saved energy for every tested format, but the cost of consuming a byte depended on what the byte encoded. In the equal-size comparison, Q4_K paid primarily in time and IQ4_NL in power. The instruction analysis and diagnostic kernels point to two different priorities: reducing repeated scale and offset work and improving nonlinear lookup. Weighting those costs by the actual checkpoint mix puts Q5_K and IQ4_XS ahead of Q4_K, despite the latter’s higher cost per byte.
