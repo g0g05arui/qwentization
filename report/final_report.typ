@@ -2,7 +2,7 @@
 #set page(paper: "us-letter", margin: (x: 0.67in, y: 0.68in), numbering: "1", columns: 2)
 #set columns(gutter: 0.24in)
 #set text(font: ("Times New Roman", "Libertinus Serif"), size: 10pt, lang: "en")
-#set par(justify: true, leading: 0.48em, spacing: 0.41em, first-line-indent: 1em)
+#set par(justify: true, leading: 0.47em, spacing: 0.41em, first-line-indent: 1em)
 #set heading(numbering: "I.A.")
 #show math.equation: it => math.upright(it)
 #show heading.where(level: 1): it => block(above: 10pt, below: 5pt, sticky: true, width: 100%)[#set text(size: 11pt, hyphenate: false)
